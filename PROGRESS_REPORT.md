@@ -49,7 +49,7 @@
 | 攝影機 | Logitech StreamCam | 駕駛臉部影像擷取 + 內建麥克風 | USB |
 | 心跳雷達 | LD6002 | 非接觸式心跳偵測（毫米波雷達） | UART `/dev/ttyUSB0`，Baud: 1,382,400 |
 | 熱影像感測器 | MLX90640 | 駕駛體溫偵測（32×24 像素熱影像） | I2C Bus 7 |
-| AI 模型 | YOLO11n（自訓練） | 偵測：眼閉、打哈欠、手機、抽菸 | — |
+| AI 模型 | YOLOv10n（自訓練） | 偵測：眼閉、打哈欠、手機、抽菸 | — |
 | 語音辨識 | Vosk（中文模型 66MB） | 離線語音求救詞偵測 | — |
 
 ---
@@ -72,9 +72,9 @@
 | `84f3536` | 心跳消失加 2 秒緩衝，避免雜訊觸發 |
 | `63f06cd` | 心跳緩衝延長至 5 秒（顯示 `--`），10 秒後觸發 110 |
 
-### 3.2 yolo-elder-fall-detection（長者跌倒偵測）
-- **URL：** https://github.com/tel0955850213/yolo-elder-fall-detection
-- **內容：** YOLOv10 長者跌倒偵測研究，包含訓練資料集（train/valid/test）
+### 3.2 yolo-dms-yolov10-control（YOLOv10n 駕駛監控對照實驗）
+- **URL：** https://github.com/tel0955850213/yolo-dms-yolov10-control
+- **內容：** YOLOv10n 駕駛監控對照實驗，包含訓練、驗證與測試資料
 
 ---
 
