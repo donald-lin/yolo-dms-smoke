@@ -1,12 +1,12 @@
 # Driver monitoring on a Jetson Orin Nano
 
-[**Download the 18-second MP4**](https://github.com/donald-lin/yolo-dms-smoke/raw/refs/heads/main/demo/driver-monitoring.mp4) · [Replay the alert rules](replay.py) · [See the trial results](#indoor-trials)
+[**Watch the 18-second demo on YouTube**](https://youtu.be/g4gYmU3qs_M) · [Download MP4](https://github.com/donald-lin/yolo-dms-smoke/raw/refs/heads/main/demo/driver-monitoring.mp4) · [Replay the alert rules](replay.py) · [See the trial results](#indoor-trials)
 
 A phone can disappear from the detector for a few frames even when it stays in the driver's hand. Allowing short gaps helped the system catch more phone use. It also made drinking from a cup much more likely to trigger a false alarm.
 
 ## Video demo
 
-[![Four indoor demonstrations of closed eyes, simulated smoking, yawning and holding a phone. Click to download the MP4.](demo/preview.gif)](https://github.com/donald-lin/yolo-dms-smoke/raw/refs/heads/main/demo/driver-monitoring.mp4)
+[![Four indoor demonstrations of closed eyes, simulated smoking, yawning and holding a phone. Watch on YouTube.](demo/preview.gif)](https://youtu.be/g4gYmU3qs_M)
 
 The clips come from my thesis defense. Eye closure and simulated smoking were live trials. Yawning and phone use were replays of recorded actions. Each clip ends on a held frame so the alert is easier to see.
 
