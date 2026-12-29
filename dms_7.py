@@ -26,7 +26,7 @@ except ImportError:
 # 參數設定區
 # ==========================================
 MODEL_PATH          = "/home/tel0955850213/Desktop/smoke_only_0408/best.pt"
-DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1480445491991806094/m2x-orlNQurasWk6cZ-Jq7HJSCMhZ081NQr5q6QQUZLMjRsGOgUGV3z0jZWt4LEapSn0"
+DISCORD_WEBHOOK_URL = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
 VOSK_MODEL_PATH     = "/home/tel0955850213/Desktop/smoke_only_0408/model"
 CHINESE_FONT_PATH   = "/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc"
 
@@ -299,6 +299,8 @@ def vosk_listen_thread():
 # 模組 4：Discord 推播
 # ==========================================
 def send_discord_alert(alert_type, frame, reason=""):
+    if not DISCORD_WEBHOOK_URL:
+        return
     global current_heart_rate, current_max_temp
 
     msgs = {
@@ -331,7 +333,7 @@ def send_discord_alert(alert_type, frame, reason=""):
                               data={"payload_json": json.dumps(payload)},
                               files={"file": f}, timeout=10)
         except Exception as e:
-            print(f"❌ [Discord] 發送失敗: {e}")
+            print(f"❌ [Discord] 發送失敗: {type(e).__name__}")
 
     threading.Thread(target=_send, daemon=True).start()
 

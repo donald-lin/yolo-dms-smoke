@@ -11,7 +11,7 @@ from datetime import datetime
 # 參數設定區
 # ==========================================
 MODEL_PATH          = r"C:\Users\Lin\Desktop\CLAUDE_CRAZY\smoke_only_0408用了老半天抽菸不準確_yolov10資料夾的模型finetune再學抽菸\best.pt"
-DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1480445491991806094/m2x-orlNQurasWk6cZ-Jq7HJSCMhZ081NQr5q6QQUZLMjRsGOgUGV3z0jZWt4LEapSn0"
+DISCORD_WEBHOOK_URL = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
 CAMERA_INDEX        = 0
 CONF_THRESH         = 0.25   # 整體偵測門檻
 SMOKE_MIN_CONF      = 0.25   # smoke 最低信心值，低於此直接忽略
@@ -83,6 +83,8 @@ def filter_boxes(all_boxes):
 # Discord 推播
 # ==========================================
 def send_discord_alert(alert_type, frame):
+    if not DISCORD_WEBHOOK_URL:
+        return
     msgs = {
         "sleep": "🚨 **【DMS 警報】駕駛打瞌睡！** 閉眼超過 1.5 秒，極度危險！",
         "phone": "⚠️ **【DMS 警報】駕駛分心！** 偵測到使用手機！",
@@ -103,7 +105,7 @@ def send_discord_alert(alert_type, frame):
                 )
             print(f"✅ [Discord] {alert_type} 發送成功")
         except Exception as e:
-            print(f"❌ [Discord] 發送失敗: {e}")
+            print(f"❌ [Discord] 發送失敗: {type(e).__name__}")
 
     threading.Thread(target=_send, daemon=True).start()
 

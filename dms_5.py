@@ -20,7 +20,7 @@ from tinyFrame import TinyFrame
 # 參數設定區
 # ==========================================
 MODEL_PATH          = "/home/tel0955850213/Desktop/smoke_only_0408/best.pt"
-DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1480445491991806094/m2x-orlNQurasWk6cZ-Jq7HJSCMhZ081NQr5q6QQUZLMjRsGOgUGV3z0jZWt4LEapSn0"
+DISCORD_WEBHOOK_URL = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
 
 # 硬體設定
 CAMERA_INDEX = 0
@@ -146,6 +146,8 @@ def radar_listen_thread():
 # 模組 3：Discord 雲端推播
 # ==========================================
 def send_discord_alert(alert_type, frame):
+    if not DISCORD_WEBHOOK_URL:
+        return
     global current_heart_rate, current_max_temp
     
     msgs = {
@@ -170,7 +172,7 @@ def send_discord_alert(alert_type, frame):
                 requests.post(DISCORD_WEBHOOK_URL, data={"payload_json": json.dumps(payload)}, files={"file": f}, timeout=10)
             print(f"✅ [Discord] {alert_type} 警報發送成功 (體溫: {current_max_temp:.1f}C)")
         except Exception as e:
-            print(f"❌ [Discord] 發送失敗: {e}")
+            print(f"❌ [Discord] 發送失敗: {type(e).__name__}")
 
     threading.Thread(target=_send, daemon=True).start()
 

@@ -14,7 +14,7 @@ from tinyFrame import TinyFrame
 # ==========================================
 # 參數設定區
 # ==========================================
-DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1480445491991806094/m2x-orlNQurasWk6cZ-Jq7HJSCMhZ081NQr5q6QQUZLMjRsGOgUGV3z0jZWt4LEapSn0"
+DISCORD_WEBHOOK_URL = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
 YOLO_MODEL_PATH = "../best.engine" 
 VOSK_MODEL_PATH = "../model"        
 
@@ -46,6 +46,8 @@ latest_frame = None  # 讓背景執行緒可以拿到最新畫面來拍照
 # 模組 1：Discord 雲端推播
 # ==========================================
 def send_discord_alert(trigger_source, alert_type="normal"):
+    if not DISCORD_WEBHOOK_URL:
+        return
     global current_heart_rate, current_breath_rate, current_max_temp, latest_frame
     
     # 根據不同警報類型設定文案
@@ -74,7 +76,7 @@ def send_discord_alert(trigger_source, alert_type="normal"):
                 requests.post(DISCORD_WEBHOOK_URL, json={"content": message}, timeout=5)
             print(f"\n✅ [Discord] {trigger_source} 警報發送成功！")
         except Exception as e:
-            print(f"\n❌ [Discord] 發送失敗: {e}")
+            print(f"\n❌ [Discord] 發送失敗: {type(e).__name__}")
             
     threading.Thread(target=_send).start()
 
