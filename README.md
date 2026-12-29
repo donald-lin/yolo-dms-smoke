@@ -1,36 +1,65 @@
-# Driver monitoring on Jetson Orin Nano
+# Driver monitoring on a Jetson Orin Nano
 
-A driver raises a phone. The detector labels the same region as both `phone` and `smoke`. Should the system send two alerts?
+[**Watch the 18-second demo**](https://github.com/donald-lin/yolo-dms-smoke/blob/main/demo/driver-monitoring.mp4) · [Replay the alert rules](replay.py) · [See the trial results](#indoor-trials)
 
-This prototype gives the phone priority when the boxes overlap by more than **0.60 IoU**. That avoids a duplicate alert, but can also suppress a genuine smoking event.
+A phone can disappear from the detector for a few frames even when it stays in the driver's hand. Allowing short gaps helped the system catch more phone use. It also made drinking from a cup much more likely to trigger a false alarm.
 
-[Read the filter](detection_rules.py) · [See the live loop](dms_12_mac.py) · [Compare the five-class baseline](https://github.com/donald-lin/yolo-dms-yolov10-control)
+[![Four indoor demonstrations of closed eyes, simulated smoking, yawning and holding a phone. Open the MP4 for a larger view.](demo/preview.gif)](https://github.com/donald-lin/yolo-dms-smoke/blob/main/demo/driver-monitoring.mp4)
 
-## Try the rule offline
+The clips come from my thesis defense. Eye closure and simulated smoking were live trials. Yawning and phone use were replays of recorded actions. Each clip ends on a held frame so the alert is easier to see.
 
-From the repository root, run the six synthetic cases with Python 3. They use only the standard library.
+## What changed when I allowed a 0.6-second gap?
+
+| Action | Strict timer | With gap tolerance |
+| --- | ---: | ---: |
+| Holding a phone, alerts wanted | 1 of 10 | 5 of 10 |
+| Drinking, alerts unwanted | 0 of 9 | 6 of 9 |
+
+The timer connected intermittent detections in both cases. A better next experiment would test whether the object near the mouth is a cup or a phone before extending the timer.
+
+## Run the example
+
+Use Python 3.10+ from the repository root. The replay needs only the standard library.
 
 ```sh
-python3 -m unittest -v test_detection_rules
+python3 replay.py
+python3 -m unittest -v test_detection_rules test_replay
 ```
 
-The [tests](test_detection_rules.py) cover detection order, separate objects, degenerate boxes and both threshold boundaries. A smoke score of exactly 0.25 survives the confidence check. At exactly 0.60 IoU, both labels survive.
+Each character in `++++....+++` represents a 100 ms sample. A plus marks a phone detection and a dot marks a miss. The strict timer resets on the first miss. The tolerant timer keeps the original start time across a 400 ms interruption and alerts on the final positive sample at 1.0 s.
 
-## From frame to alert
+- [Box filtering](detection_rules.py) drops smoking detections below 0.25 confidence and favors a phone when the two boxes overlap by more than 0.60 IoU. This can suppress a genuine smoking detection.
+- [Timing replay](replay.py) compares both timer policies using synthetic inputs. It emits one alert per episode. The [archived camera loop](dms_12_mac.py) uses a strict reset and per-label cooldowns.
+- [Filter tests](test_detection_rules.py) and [timing tests](test_replay.py) cover threshold boundaries, short gaps, repeated episodes and simultaneous detections. These tests cannot establish detection accuracy.
 
-The [Jetson prototype](dms_12_mac.py) runs YOLO on webcam frames, filters conflicting boxes and tracks how long each label has been visible. Radar and thermal readings appear alongside the camera feed.
+## Indoor trials
 
-| Detection | Time required before an alert | Cooldown |
-| --- | ---: | ---: |
-| Closed eyes | 1.5 s | 2 s |
-| Phone | 1 s | 3 s |
-| Smoke | One qualifying frame | 3 s |
-| Yawn | One qualifying frame | 5 s |
+I evaluated the deployed YOLOv10n model in 54 trials with one participant seated indoors. A pen stood in for a cigarette. These were controlled demonstrations with no in-vehicle or long-duration driving tests.
 
-The [training configuration](merged_data.yaml) adds smoke to the original five labels. The baseline's validation scores apply only to that earlier model. The six tests check the decision rules. Detection accuracy and road safety require separate evaluation.
+| Action | Evaluation | Alert rule | Observed result |
+| --- | --- | --- | --- |
+| Closed eyes | Live | 1.5 seconds | 5/5 alerts, 1.50–1.53 s after the first candidate |
+| Simulated smoking | Live | One qualifying detection | 5/5 alerts, **3 labeled smoking and 2 labeled phone** |
+| Yawning | Offline replay | One qualifying detection | 5/5 alerts |
+| Phone in hand | Offline replay | 1.0 second with gap tolerance | 5/10 alerts |
+| Looking ahead | Offline replay | No alert expected | 0/10 false alarms |
+| Checking a mirror | Offline replay | No alert expected | 0/10 false alarms |
+| Drinking | Offline replay | No alert expected | 6/9 false alarms |
+
+## What the model learned
+
+The [five-class baseline](https://github.com/donald-lin/yolo-dms-yolov10-control) trained for four epochs. I then added smoking and fine-tuned for 50 epochs at 640 × 640 with a batch size of 16. The [six classes](merged_data.yaml) are closed eyes, open eyes, face, phone, yawn and smoking.
+
+| Precision | Recall | mAP@0.50 | mAP@0.50–0.95 |
+| ---: | ---: | ---: | ---: |
+| 0.900 | 0.876 | 0.920 | 0.754 |
+
+These are bounding-box metrics on the validation set. Some source images appear in more than one split, limiting conclusions about unseen drivers. The event counts above come from separate action trials. Results are from Chapter 6 of my thesis and slides 30–31 of the English defense presentation.
 
 ## Hardware and privacy
 
-- Review the local model paths and device settings before running the live scripts. The camera loop expects a USB camera, serial radar and an I²C thermal sensor. The Flask stream has no authentication. Use an isolated lab network with consenting participants.
-- Discord alerts are off by default. Setting `DISCORD_WEBHOOK_URL` on the device enables external delivery of frames and sensor readings. Keep the URL out of source control and leave it unset for local experiments.
-- The numbered scripts preserve earlier experiments. The [development notes in Chinese](PROGRESS_REPORT.md) describe the hardware setup.
+The numbered scripts preserve earlier experiments. The camera prototype uses a USB camera, serial radar and an I²C thermal sensor. Review device settings and model paths before running it. The Flask stream has no authentication. Use an isolated lab network with consenting participants.
+
+Discord alerts are off by default. Setting `DISCORD_WEBHOOK_URL` on the device enables external delivery of frames and sensor readings. Leave it unset for local experiments and keep credentials out of source control.
+
+[Development notes in Chinese](PROGRESS_REPORT.md) · [Fall detection](https://github.com/donald-lin/edge-ai-rescue-robot) · [Industrial gauge inspection](https://github.com/donald-lin/industrial-gauge-inspection)
